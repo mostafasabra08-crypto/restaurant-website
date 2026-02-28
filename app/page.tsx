@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Phone, MessageCircle, ChefHat, UtensilsCrossed, Clock, MapPin } from 'lucide-react'
+import { Phone, MessageCircle, ChefHat, UtensilsCrossed, Clock, MapPin, Video } from 'lucide-react'
+import Link from 'next/link'
 
 // بيانات المطعم
 const restaurantData = {
@@ -254,6 +255,15 @@ export default function RestaurantPage() {
             </div>
 
             <div className="flex flex-wrap justify-center gap-4">
+              <Link href="/videos">
+                <Button
+                  size="lg"
+                  className="bg-purple-600 hover:bg-purple-700 text-white gap-2 text-lg px-8"
+                >
+                  <Video className="w-5 h-5" />
+                  شاهد فيديوهاتنا
+                </Button>
+              </Link>
               <Button
                 size="lg"
                 className="bg-green-500 hover:bg-green-600 text-white gap-2 text-lg px-8"
