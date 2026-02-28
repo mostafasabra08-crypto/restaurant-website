@@ -1,14 +1,21 @@
 import React from "react"
 import type { Metadata } from 'next'
-import { Cairo } from 'next/font/google'
+import { Cairo, Amiri } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const cairo = Cairo({ subsets: ["arabic", "latin"] });
+const cairo = Cairo({ subsets: ["arabic", "latin"], variable: '--font-cairo' })
+const amiri = Amiri({ weight: ['400', '700'], subsets: ["arabic", "latin"], variable: '--font-amiri' })
 
 export const metadata: Metadata = {
-  title: 'مطعم النكهات الشرقية',
-  description: 'أشهى الأطباق العربية والشرقية',
+  title: 'مطعم النكهات الشرقية | أشهى الأطباق العربية',
+  description: 'مطعم النكهات الشرقية - تذوق أشهى الأطباق العربية والشرقية الأصيلة. مشاوي، كبسة، مندي، حلويات شرقية وأكثر. اطلب الآن عبر الواتساب.',
+  keywords: ['مطعم عربي', 'أكل شرقي', 'مشاوي', 'كبسة', 'مندي', 'حلويات شرقية', 'الرياض'],
+  openGraph: {
+    title: 'مطعم النكهات الشرقية',
+    description: 'أشهى الأطباق العربية والشرقية',
+    type: 'website',
+  },
   icons: {
     icon: [
       {
@@ -35,7 +42,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body className={`${cairo.className} antialiased`}>
+      <body className={`${cairo.variable} ${amiri.variable} font-sans antialiased`}>
         {children}
         <Analytics />
       </body>
