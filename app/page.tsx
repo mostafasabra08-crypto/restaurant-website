@@ -1,415 +1,239 @@
-'use client'
-
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Phone, MessageCircle, ChefHat, UtensilsCrossed, Clock, MapPin } from 'lucide-react'
-
-// بيانات المطعم
-const restaurantData = {
-  name: 'مطعم النكهات الشرقية',
-  phone: '+966501234567', // استبدل برقمك
-  whatsapp: '+966501234567', // استبدل برقم الواتساب
-  address: 'الرياض، حي الملقا',
-  workingHours: 'السبت - الخميس: 12:00 ظهراً - 12:00 منتصف الليل',
-}
-
-// قوائم الطعام مع الصور
-const menuCategories = [
+const menuSections = [
   {
-    id: 'appetizers',
-    name: 'المقبلات',
-    icon: '🥗',
-    dishes: [
+    title: 'المقبلات الشهية',
+    items: [
       {
-        id: 1,
         name: 'حمص بالطحينة',
-        description: 'حمص طازج مع الطحينة وزيت الزيتون',
-        price: '15 ريال',
-        image: 'https://placehold.co/400x300?text=Creamy+hummus+with+tahini+olive+oil+and+chickpeas+on+rustic+plate',
-        popular: true,
+        description: 'حمص ناعم مع زيت الزيتون والليمون الطازج.',
+        price: '15 ر.س',
       },
       {
-        id: 2,
-        name: 'متبل باذنجان',
-        description: 'باذنجان مشوي مع الطحينة والثوم',
-        price: '18 ريال',
-        image: 'https://placehold.co/400x300?text=Smoky+roasted+eggplant+mutabbal+with+tahini+and+pomegranate+seeds',
-        popular: false,
+        name: 'تبولة خضراء',
+        description: 'بقدونس طازج، برغل ناعم، رمان، ونعناع.',
+        price: '18 ر.س',
       },
       {
-        id: 3,
-        name: 'فتوش',
-        description: 'سلطة خضراء مع الخبز المحمص',
-        price: '20 ريال',
-        image: 'https://placehold.co/400x300?text=Fresh+fattoush+salad+with+crispy+pita+chips+vegetables+and+sumac',
-        popular: true,
-      },
-      {
-        id: 4,
-        name: 'تبولة',
-        description: 'بقدونس طازج مع البرغل والطماطم',
-        price: '16 ريال',
-        image: 'https://placehold.co/400x300?text=Traditional+tabbouleh+with+fresh+parsley+bulgur+and+tomatoes',
-        popular: false,
+        name: 'سمبوسة اللحم',
+        description: 'سمبوسة مقرمشة محشوة بلحم متبل.',
+        price: '12 ر.س',
       },
     ],
   },
   {
-    id: 'grills',
-    name: 'المشاوي',
-    icon: '🍖',
-    dishes: [
+    title: 'الأطباق الرئيسية',
+    items: [
       {
-        id: 5,
-        name: 'كباب مشكل',
-        description: 'تشكيلة من كباب اللحم والدجاج',
-        price: '55 ريال',
-        image: 'https://placehold.co/400x300?text=Mixed+grilled+kebab+platter+with+lamb+and+chicken+on+skewers',
-        popular: true,
+        name: 'مندي الدجاج',
+        description: 'دجاج مدخن مع أرز بسمتي بالبهارات الخاصة.',
+        price: '45 ر.س',
       },
       {
-        id: 6,
-        name: 'شاورما عربي',
-        description: 'شاورما لحم أو دجاج مع الخضار',
-        price: '25 ريال',
-        image: 'https://placehold.co/400x300?text=Arabic+shawarma+wrap+with+meat+vegetables+and+tahini+sauce',
-        popular: true,
-      },
-      {
-        id: 7,
-        name: 'مشاوي مشكلة',
-        description: 'تشكيلة من الريش والكفتة والكباب',
-        price: '85 ريال',
-        image: 'https://placehold.co/400x300?text=Mixed+grill+platter+with+lamb+chops+kofta+and+kebab',
-        popular: false,
-      },
-      {
-        id: 8,
-        name: 'دجاج مشوي',
-        description: 'دجاج كامل مشوي مع الصوص الخاص',
-        price: '45 ريال',
-        image: 'https://placehold.co/400x300?text=Whole+grilled+chicken+with+special+marinade+and+garlic+sauce',
-        popular: false,
-      },
-    ],
-  },
-  {
-    id: 'main',
-    name: 'الأطباق الرئيسية',
-    icon: '🍲',
-    dishes: [
-      {
-        id: 9,
         name: 'كبسة لحم',
-        description: 'أرز بسمتي مع لحم الخروف المطهو',
-        price: '50 ريال',
-        image: 'https://placehold.co/400x300?text=Traditional+kabsa+with+aromatic+rice+and+tender+lamb+meat',
-        popular: true,
+        description: 'لحم غنم مطهو ببطء مع أرز معطر.',
+        price: '55 ر.س',
       },
       {
-        id: 10,
-        name: 'مندي دجاج',
-        description: 'دجاج مدخن مع أرز بالبهارات',
-        price: '40 ريال',
-        image: 'https://placehold.co/400x300?text=Mandi+chicken+with+smoked+flavor+and+yellow+spiced+rice',
-        popular: true,
-      },
-      {
-        id: 11,
-        name: 'مقلوبة',
-        description: 'أرز مع الخضار واللحم المقلوب',
-        price: '45 ريال',
-        image: 'https://placehold.co/400x300?text=Maqluba+upside+down+rice+with+vegetables+and+meat',
-        popular: false,
-      },
-      {
-        id: 12,
-        name: 'برياني',
-        description: 'أرز بسمتي مع اللحم والبهارات الهندية',
-        price: '48 ريال',
-        image: 'https://placehold.co/400x300?text=Aromatic+biryani+rice+with+spiced+meat+and+saffron',
-        popular: false,
+        name: 'مشاوي مشكلة',
+        description: 'كباب، شيش طاووق، وريش مع صلصاتنا الخاصة.',
+        price: '70 ر.س',
       },
     ],
   },
   {
-    id: 'desserts',
-    name: 'الحلويات',
-    icon: '🍰',
-    dishes: [
+    title: 'الحلويات',
+    items: [
       {
-        id: 13,
         name: 'كنافة نابلسية',
-        description: 'كنافة طازجة مع القطر والفستق',
-        price: '22 ريال',
-        image: 'https://placehold.co/400x300?text=Kunafa+with+sweet+cheese+syrup+and+crushed+pistachios',
-        popular: true,
+        description: 'كنافة دافئة بالقشطة والفستق.',
+        price: '22 ر.س',
       },
       {
-        id: 14,
+        name: 'مهلبية زعفران',
+        description: 'مهلبية ناعمة مع زعفران ومكسرات.',
+        price: '16 ر.س',
+      },
+      {
         name: 'بقلاوة',
-        description: 'بقلاوة محشوة بالفستق والعسل',
-        price: '18 ريال',
-        image: 'https://placehold.co/400x300?text=Golden+baklava+layers+with+pistachios+honey+and+phyllo+dough',
-        popular: true,
-      },
-      {
-        id: 15,
-        name: 'أم علي',
-        description: 'حلى أم علي الساخن مع المكسرات',
-        price: '20 ريال',
-        image: 'https://placehold.co/400x300?text=Warm+umm+ali+bread+pudding+with+nuts+and+cream',
-        popular: false,
-      },
-      {
-        id: 16,
-        name: 'حلاوة الجبن',
-        description: 'حلاوة جبن مع القشطة والفستق',
-        price: '25 ريال',
-        image: 'https://placehold.co/400x300?text=Sweet+cheese+halawa+with+cream+and+pistachio+topping',
-        popular: false,
-      },
-    ],
-  },
-  {
-    id: 'drinks',
-    name: 'المشروبات',
-    icon: '🥤',
-    dishes: [
-      {
-        id: 17,
-        name: 'عصير برتقال طازج',
-        description: 'عصير برتقال طبيعي 100%',
-        price: '12 ريال',
-        image: 'https://placehold.co/400x300?text=Fresh+orange+juice+in+glass+with+orange+slices',
-        popular: true,
-      },
-      {
-        id: 18,
-        name: 'ليموناضة بالنعناع',
-        description: 'ليمون طازج مع النعناع',
-        price: '10 ريال',
-        image: 'https://placehold.co/400x300?text=Mint+lemonade+with+fresh+lemon+and+mint+leaves',
-        popular: true,
-      },
-      {
-        id: 19,
-        name: 'قهوة عربية',
-        description: 'قهوة عربية بنكهة الهيل',
-        price: '8 ريال',
-        image: 'https://placehold.co/400x300?text=Traditional+Arabic+coffee+in+dallah+pot+with+cardamom',
-        popular: false,
-      },
-      {
-        id: 20,
-        name: 'شاي بالنعناع',
-        description: 'شاي طازج مع أوراق النعناع',
-        price: '7 ريال',
-        image: 'https://placehold.co/400x300?text=Moroccan+mint+tea+in+glass+cup+with+fresh+mint',
-        popular: false,
+        description: 'طبقات مقرمشة بالعسل والفستق.',
+        price: '20 ر.س',
       },
     ],
   },
 ]
 
-export default function RestaurantPage() {
-  const [activeCategory, setActiveCategory] = useState(menuCategories[0].id)
+const highlights = [
+  {
+    title: 'مكونات طازجة يومياً',
+    description: 'نختار أجود الخضار واللحوم من الأسواق المحلية كل صباح.',
+  },
+  {
+    title: 'جلسات عائلية مريحة',
+    description: 'صالات واسعة بطابع شرقي فاخر تناسب جميع المناسبات.',
+  },
+  {
+    title: 'توصيل سريع',
+    description: 'خدمة توصيل تغطي معظم أحياء المدينة خلال 45 دقيقة.',
+  },
+]
 
-  const handleWhatsAppOrder = (dishName: string) => {
-    const message = `مرحباً، أود طلب: ${dishName}`
-    const whatsappUrl = `https://wa.me/${restaurantData.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(message)}`
-    window.open(whatsappUrl, '_blank')
-  }
+const workingHours = [
+  { day: 'السبت - الأربعاء', time: '12:00 ظهراً - 12:00 منتصف الليل' },
+  { day: 'الخميس - الجمعة', time: '12:00 ظهراً - 1:00 بعد منتصف الليل' },
+]
 
-  const currentCategory = menuCategories.find((cat) => cat.id === activeCategory)
-
+export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50">
-      {/* Header / Hero Section */}
-      <header className="relative bg-gradient-to-l from-orange-600 to-amber-600 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-black/10"></div>
-        <div className="container mx-auto px-4 py-16 relative z-10">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="flex justify-center mb-4">
-              <ChefHat className="w-16 h-16" />
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold mb-4 drop-shadow-lg">
-              {restaurantData.name}
-            </h1>
-            <p className="text-xl md:text-2xl mb-8 text-amber-50">
-              تذوق أشهى النكهات العربية الأصيلة
-            </p>
-            
-            <div className="flex flex-wrap justify-center gap-4 mb-8">
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
-                <MapPin className="w-5 h-5" />
-                <span>{restaurantData.address}</span>
+    <main className="bg-slate-50 text-slate-900" dir="rtl">
+      <section className="relative overflow-hidden bg-gradient-to-l from-amber-700 via-orange-600 to-rose-500 text-white">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute -left-24 -top-20 h-72 w-72 rounded-full bg-white/30 blur-3xl" />
+          <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-white/20 blur-3xl" />
+        </div>
+        <div className="container relative mx-auto px-6 py-20 lg:py-28">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div>
+              <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-100">
+                مطعم دار الياسمين
+              </p>
+              <h1 className="mb-6 text-4xl font-bold leading-tight md:text-5xl">
+                تجربة شرقية أصيلة بنكهات معاصرة في قلب المدينة
+              </h1>
+              <p className="mb-8 text-lg text-amber-50">
+                من المقبلات الغنية إلى المشاوي الفاخرة، نقدّم لك رحلة ذوقية مع وصفات
+                مستوحاة من تراثنا العربي.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <a
+                  className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-orange-700 shadow-lg transition hover:-translate-y-0.5"
+                  href="#menu"
+                >
+                  تصفح القائمة
+                </a>
+                <a
+                  className="rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                  href="tel:+966501112233"
+                >
+                  احجز طاولتك الآن
+                </a>
               </div>
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
-                <Clock className="w-5 h-5" />
-                <span>{restaurantData.workingHours}</span>
-              </div>
             </div>
-
-            <div className="flex flex-wrap justify-center gap-4">
-              <Button
-                size="lg"
-                className="bg-green-500 hover:bg-green-600 text-white gap-2 text-lg px-8"
-                onClick={() => window.open(`https://wa.me/${restaurantData.whatsapp.replace(/[^0-9]/g, '')}`, '_blank')}
-              >
-                <MessageCircle className="w-5 h-5" />
-                اطلب عبر الواتساب
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="bg-white text-orange-600 hover:bg-orange-50 gap-2 text-lg px-8 border-2"
-                onClick={() => window.open(`tel:${restaurantData.phone}`, '_blank')}
-              >
-                <Phone className="w-5 h-5" />
-                اتصل بنا
-              </Button>
+            <div className="rounded-3xl bg-white/10 p-8 backdrop-blur">
+              <div className="space-y-6">
+                <div>
+                  <p className="text-sm text-amber-100">العنوان</p>
+                  <p className="text-lg font-semibold">الرياض - طريق الملك عبدالله</p>
+                </div>
+                <div>
+                  <p className="text-sm text-amber-100">رقم التواصل</p>
+                  <p className="text-lg font-semibold">+966 50 111 2233</p>
+                </div>
+                <div>
+                  <p className="text-sm text-amber-100">واتساب الطلبات</p>
+                  <p className="text-lg font-semibold">+966 50 444 8899</p>
+                </div>
+                <div className="rounded-2xl bg-white/15 p-4 text-sm">
+                  خدمة توصيل مجانية للطلبات فوق 150 ر.س
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        
-        {/* Decorative wave */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" className="w-full h-12">
-            <path
-              fill="#fffbeb"
-              fillOpacity="1"
-              d="M0,64L48,69.3C96,75,192,85,288,80C384,75,480,53,576,48C672,43,768,53,864,58.7C960,64,1056,64,1152,58.7C1248,53,1344,43,1392,37.3L1440,32L1440,120L1392,120C1344,120,1248,120,1152,120C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120L0,120Z"
-            ></path>
-          </svg>
-        </div>
-      </header>
+      </section>
 
-      {/* Menu Categories Navigation */}
-      <div className="sticky top-0 z-40 bg-white shadow-md border-b-2 border-orange-200">
-        <div className="container mx-auto px-4">
-          <div className="flex overflow-x-auto gap-2 py-4 scrollbar-hide">
-            {menuCategories.map((category) => (
-              <Button
-                key={category.id}
-                variant={activeCategory === category.id ? 'default' : 'outline'}
-                className={`flex-shrink-0 gap-2 text-lg ${
-                  activeCategory === category.id
-                    ? 'bg-orange-600 hover:bg-orange-700 text-white'
-                    : 'border-orange-300 text-orange-700 hover:bg-orange-50'
-                }`}
-                onClick={() => setActiveCategory(category.id)}
-              >
-                <span className="text-2xl">{category.icon}</span>
-                {category.name}
-              </Button>
+      <section className="container mx-auto px-6 py-16">
+        <div className="grid gap-10 lg:grid-cols-3">
+          {highlights.map((item) => (
+            <div key={item.title} className="rounded-3xl bg-white p-8 shadow-lg">
+              <h3 className="mb-3 text-xl font-bold text-orange-700">{item.title}</h3>
+              <p className="text-sm text-slate-600">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="menu" className="bg-white">
+        <div className="container mx-auto px-6 py-16">
+          <div className="mb-10 text-center">
+            <p className="text-sm font-semibold text-orange-600">قائمة الطعام</p>
+            <h2 className="mt-2 text-3xl font-bold text-slate-900">
+              اكتشف أشهر أطباقنا المميزة
+            </h2>
+          </div>
+          <div className="grid gap-10 lg:grid-cols-3">
+            {menuSections.map((section) => (
+              <div key={section.title} className="rounded-3xl bg-slate-50 p-8">
+                <h3 className="mb-6 text-2xl font-bold text-orange-700">
+                  {section.title}
+                </h3>
+                <div className="space-y-6">
+                  {section.items.map((item) => (
+                    <div key={item.name} className="border-b border-slate-200 pb-4">
+                      <div className="flex items-center justify-between">
+                        <p className="text-lg font-semibold text-slate-900">{item.name}</p>
+                        <span className="text-sm font-bold text-orange-600">
+                          {item.price}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-slate-600">{item.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Menu Items Grid */}
-      <main className="container mx-auto px-4 py-12">
-        <div className="mb-8 text-center">
-          <h2 className="text-4xl font-bold text-orange-800 mb-2 flex items-center justify-center gap-3">
-            <UtensilsCrossed className="w-10 h-10" />
-            {currentCategory?.name}
-          </h2>
-          <div className="w-24 h-1 bg-orange-600 mx-auto rounded-full"></div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {currentCategory?.dishes.map((dish) => (
-            <Card
-              key={dish.id}
-              className="group overflow-hidden hover:shadow-2xl transition-all duration-300 border-2 border-orange-100 hover:border-orange-300"
-            >
-              <div className="relative overflow-hidden">
-                <img
-                  src={dish.image || "/placeholder.svg"}
-                  alt={dish.name}
-                  className="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                {dish.popular && (
-                  <Badge className="absolute top-3 right-3 bg-red-500 text-white text-sm px-3 py-1">
-                    الأكثر طلباً
-                  </Badge>
-                )}
-              </div>
-              
-              <CardContent className="p-5">
-                <h3 className="text-xl font-bold text-orange-900 mb-2">{dish.name}</h3>
-                <p className="text-gray-600 mb-4 text-sm leading-relaxed">{dish.description}</p>
-                
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-orange-600">{dish.price}</span>
-                </div>
-
-                <Button
-                  className="w-full bg-green-500 hover:bg-green-600 text-white gap-2"
-                  onClick={() => handleWhatsAppOrder(dish.name)}
+      <section className="container mx-auto px-6 py-16">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="rounded-3xl bg-orange-50 p-8">
+            <h3 className="mb-4 text-2xl font-bold text-orange-700">ساعات العمل</h3>
+            <div className="space-y-4">
+              {workingHours.map((schedule) => (
+                <div
+                  key={schedule.day}
+                  className="flex items-center justify-between rounded-2xl bg-white px-4 py-3"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  اطلب الآن
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </main>
-
-      {/* Floating WhatsApp Button */}
-      <div className="fixed bottom-6 left-6 z-50">
-        <Button
-          size="lg"
-          className="rounded-full w-16 h-16 bg-green-500 hover:bg-green-600 shadow-2xl hover:shadow-green-500/50 transition-all duration-300 hover:scale-110"
-          onClick={() => window.open(`https://wa.me/${restaurantData.whatsapp.replace(/[^0-9]/g, '')}`, '_blank')}
-        >
-          <MessageCircle className="w-8 h-8" />
-        </Button>
-      </div>
-
-      {/* Footer */}
-      <footer className="bg-gradient-to-l from-orange-600 to-amber-600 text-white mt-20">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-right">
-            <div>
-              <h3 className="text-2xl font-bold mb-4 flex items-center justify-center md:justify-start gap-2">
-                <ChefHat className="w-6 h-6" />
-                {restaurantData.name}
-              </h3>
-              <p className="text-amber-100">
-                نقدم لكم أشهى الأطباق العربية والشرقية بجودة عالية وأسعار مناسبة
-              </p>
-            </div>
-            
-            <div>
-              <h3 className="text-xl font-bold mb-4">ساعات العمل</h3>
-              <p className="text-amber-100">{restaurantData.workingHours}</p>
-            </div>
-            
-            <div>
-              <h3 className="text-xl font-bold mb-4">تواصل معنا</h3>
-              <div className="space-y-2">
-                <p className="text-amber-100 flex items-center justify-center md:justify-start gap-2">
-                  <Phone className="w-4 h-4" />
-                  {restaurantData.phone}
-                </p>
-                <p className="text-amber-100 flex items-center justify-center md:justify-start gap-2">
-                  <MapPin className="w-4 h-4" />
-                  {restaurantData.address}
-                </p>
-              </div>
+                  <span className="text-sm font-semibold text-slate-700">{schedule.day}</span>
+                  <span className="text-sm text-slate-600">{schedule.time}</span>
+                </div>
+              ))}
             </div>
           </div>
-          
-          <div className="border-t border-amber-400 mt-8 pt-8 text-center text-amber-100">
-            <p>© 2024 {restaurantData.name} - جميع الحقوق محفوظة</p>
+          <div className="rounded-3xl bg-slate-900 p-8 text-white">
+            <h3 className="mb-4 text-2xl font-bold">احجز تجربة لا تُنسى</h3>
+            <p className="mb-6 text-sm text-slate-200">
+              نسعد باستقبالكم في جلسات داخلية وخارجية أنيقة. احجز الآن لنضمن لك أفضل مقعد.
+            </p>
+            <div className="space-y-4">
+              <a
+                className="flex items-center justify-center rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-orange-600"
+                href="https://wa.me/966504448899"
+              >
+                تواصل عبر واتساب
+              </a>
+              <a
+                className="flex items-center justify-center rounded-full border border-white/50 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                href="mailto:hello@daralyasmeen.com"
+              >
+                مراسلتنا بالبريد الإلكتروني
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-slate-900 py-10 text-white">
+        <div className="container mx-auto flex flex-col items-center gap-4 px-6 text-center">
+          <p className="text-lg font-semibold">مطعم دار الياسمين</p>
+          <p className="text-sm text-slate-300">
+            نرحب بكم يومياً لتجربة أطباق عربية أصيلة وخدمة استثنائية.
+          </p>
+          <div className="text-xs text-slate-400">
+            © 2024 دار الياسمين - جميع الحقوق محفوظة
           </div>
         </div>
       </footer>
-    </div>
+    </main>
   )
 }
