@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Phone, MessageCircle, ChefHat, UtensilsCrossed, Clock, MapPin } from 'lucide-react'
+import StoriesBar from '@/components/stories/StoriesBar'
 
 // بيانات المطعم
 const restaurantData = {
@@ -286,6 +287,13 @@ export default function RestaurantPage() {
           </svg>
         </div>
       </header>
+
+      {/* Stories Section */}
+      <section className="py-6 bg-gradient-to-b from-amber-50 to-white">
+        <div className="container mx-auto">
+          <StoriesBar />
+        </div>
+      </section>
 
       {/* Menu Categories Navigation */}
       <div className="sticky top-0 z-40 bg-white shadow-md border-b-2 border-orange-200">
